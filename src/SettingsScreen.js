@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Linking, StyleSheet, View as NativeView } from 'react-native';
+import { StyleSheet, View as NativeView } from 'react-native';
 import {
   ThemedPressable as Pressable,
   ThemedScrollView as ScrollView,
@@ -284,8 +284,10 @@ export default function SettingsScreen({
               </View>
               <View style={styles.developerCopy}>
                 <Text style={styles.developerName}>{developer.name}</Text>
-                {developer.role ? (
-                  <Text style={styles.developerRole}>{developer.role}</Text>
+                {developer.roles.length ? (
+                  <Text style={styles.developerRole}>
+                    {developer.roles.join(' · ')}
+                  </Text>
                 ) : null}
               </View>
             </View>
@@ -296,19 +298,6 @@ export default function SettingsScreen({
           {`${PROJECT.name} v${PROJECT.version} · ${PROJECT.course}`}
         </Text>
         <Text style={styles.aboutMeta}>{PROJECT.stack}</Text>
-        <Pressable
-          accessibilityRole="link"
-          accessibilityLabel="Open the StudyPrep project on GitHub"
-          onPress={() => Linking.openURL(PROJECT.repoUrl).catch(() => {})}
-          style={({ pressed, hovered, focused }) => [
-            styles.repoButton,
-            hovered && styles.repoButtonHovered,
-            focused && interaction.focus,
-            pressed && interaction.pressed,
-          ]}
-        >
-          <Text style={styles.repoButtonText}>View the project on GitHub</Text>
-        </Pressable>
       </View>
     </ScrollView>
   );
@@ -368,7 +357,4 @@ const styles = StyleSheet.create({
   developerName: { color: '#372a45', fontSize: 11, lineHeight: 15, fontWeight: '800' },
   developerRole: { color: '#6d5a84', fontSize: 9, lineHeight: 13, marginTop: 2 },
   aboutMeta: { color: '#6d5a84', fontSize: 9, lineHeight: 13 },
-  repoButton: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: 12, backgroundColor: '#f0eafd' },
-  repoButtonHovered: { backgroundColor: '#e9e0f5' },
-  repoButtonText: { color: '#5d38c7', fontSize: 11, lineHeight: 15, fontWeight: '800', textAlign: 'center' },
 });

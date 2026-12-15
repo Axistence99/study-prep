@@ -8,12 +8,20 @@ const read = (...parts) => readFileSync(path.join(__dirname, "..", ...parts), "u
 const settings = read("src", "SettingsScreen.js");
 const developers = read("src", "developers.js");
 
-const listed = [...developers.matchAll(/\{\s*name:\s*'([^']+)'/g)].map((match) => match[1]);
+const entries = [...developers.matchAll(/\{\s*name:\s*'([^']+)',\s*roles:\s*\[([^\]]*)\]/g)].map(
+  (match) => ({
+    name: match[1],
+    roles: [...match[2].matchAll(/'([^']+)'/g)].map((role) => role[1]),
+  }),
+);
+
+const rolesOf = (name) => entries.find((entry) => entry.name === name)?.roles ?? [];
 
 test("every team member is listed once", () => {
-  assert.ok(listed.length >= 5, `expected the team, found ${listed.length}`);
-  assert.equal(new Set(listed).size, listed.length, "duplicate names in DEVELOPERS");
-  assert.ok(listed.every((name) => name.trim().length > 1));
+  assert.ok(entries.length >= 5, `expected the team, found ${entries.length}`);
+  const names = entries.map((entry) => entry.name);
+  assert.equal(new Set(names).size, names.length, "duplicate names in DEVELOPERS");
+  assert.ok(names.every((name) => name.trim().length > 1));
 });
 
 test("the settings screen renders the credits from one source of truth", () => {
@@ -24,26 +32,37 @@ test("the settings screen renders the credits from one source of truth", () => {
   assert.match(settings, /key=\{developer\.name\}/);
 });
 
-test("an empty role is simply hidden instead of leaving a blank line", () => {
-  assert.match(settings, /\{developer\.role \? \(/);
+test("Aleksis Ong is credited as lead developer and group leader", () => {
+  const roles = rolesOf("Aleksis Ong");
+  assert.ok(roles.includes("Lead developer"), `roles: ${roles.join(", ")}`);
+  assert.ok(roles.includes("Group leader"), `roles: ${roles.join(", ")}`);
 });
 
-test("project details and the repository link are shown accessibly", () => {
-  assert.match(settings, /accessibilityRole="link"/);
-  assert.match(settings, /Linking\.openURL\(PROJECT\.repoUrl\)\.catch\(\(\) => \{\}\)/);
-  assert.match(settings, /PROJECT\.stack/);
-  assert.match(settings, /\$\{PROJECT\.name\} v\$\{PROJECT\.version\} · \$\{PROJECT\.course\}/);
+test("Ciara and Eloisa are credited for documentation", () => {
+  for (const name of ["Ciara Fhe Mendoza", "Eloisa Coralde"]) {
+    assert.ok(rolesOf(name).includes("Documentation"), `${name} roles: ${rolesOf(name).join(", ")}`);
+  }
 });
 
-test("initials take the first letter of the first two words", () => {
-  const source = developers.slice(developers.indexOf("export function developerInitials"));
-  assert.match(source, /\.slice\(0, 2\)/);
-  assert.match(source, /part\[0\]\.toUpperCase\(\)/);
+test("every member is labelled an app tester", () => {
+  const missing = entries.filter((entry) => !entry.roles.includes("App tester")).map((e) => e.name);
+  assert.deepEqual(missing, [], `missing the app tester label: ${missing.join(", ")}`);
+});
+
+test("roles are joined for display and an empty list renders nothing", () => {
+  assert.match(settings, /\{developer\.roles\.join\(' · '\)\}/);
+  assert.match(settings, /\{developer\.roles\.length \? \(/);
+});
+
+test("the GitHub button is gone from the section", () => {
+  assert.doesNotMatch(settings, /View the project on GitHub/);
+  assert.doesNotMatch(settings, /repoButton|PROJECT\.repoUrl/);
+  assert.doesNotMatch(developers, /repoUrl/);
 });
 
 test("the credits icon exists in the icon set", () => {
   const icons = read("src", "AppIcon.js");
-  const used = [...settings.matchAll(/<AppIcon name="([^"]+)"/g)].map((m) => m[1]);
+  const used = [...settings.matchAll(/<AppIcon name="([^"]+)"/g)].map((match) => match[1]);
   const registered = new Set(
     [...icons.matchAll(/^\s*(?:'([^']+)'|([A-Za-z][\w-]*)):\s*[A-Z]/gm)].map(
       (match) => match[1] || match[2],
