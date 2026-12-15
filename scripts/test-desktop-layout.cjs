@@ -47,3 +47,16 @@ test("phone widths are untouched by the desktop rules", () => {
     .filter((name) => !new RegExp(`layout\\.desktop && styles\\.${name}`).test(settings));
   assert.deepEqual(ungated, [], `desktop styles used without the desktop gate: ${ungated.join(", ")}`);
 });
+
+test("a short but wide window keeps the full dashboard instead of compact mode", () => {
+  assert.match(
+    dashboard,
+    /layout\.width < 720 \|\| \(layout\.height < 780 && !layout\.desktop\)/,
+  );
+  assert.match(dashboard, /const shortDashboard = compactDashboard && layout\.height < 720/);
+});
+
+test("the discovery image gets real height on desktop", () => {
+  assert.match(dashboard, /dailyArtDesktop: \{ height: 156 \}/);
+  assert.match(dashboard, /layout\.desktop && styles\.dailyArtDesktop/);
+});

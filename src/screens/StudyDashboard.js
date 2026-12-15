@@ -808,7 +808,7 @@ export function HomeDashboard({
   const compactDashboard =
     Platform.OS === 'web' &&
     layout.fontScale < 1.2 &&
-    (layout.width < 720 || layout.height < 780);
+    (layout.width < 720 || (layout.height < 780 && !layout.desktop));
   const shortDashboard = compactDashboard && layout.height < 720;
   const [wordDate, setWordDate] = useState(() => new Date());
   const [revealed, setRevealed] = useState(false);
@@ -1179,6 +1179,7 @@ export function HomeDashboard({
                     resizeMode="cover"
                     style={[
                       styles.dailyArt,
+                      layout.desktop && styles.dailyArtDesktop,
                       compactDashboard && styles.dailyArtFit,
                       shortDashboard && styles.dailyArtFitShort,
                     ]}
@@ -1842,7 +1843,7 @@ export function BottomNavigation({ active, onNavigate, desktop = false }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#fff' },
-  homePage: { width: '100%', alignSelf: 'center', paddingTop: 24 },
+  homePage: { width: '100%', alignSelf: 'center', paddingTop: 24, flexGrow: 1 },
   homeHeader: {
     minHeight: 55,
     flexDirection: 'row',
@@ -2066,6 +2067,7 @@ const styles = StyleSheet.create({
   },
   dailyCardRevealed: { backgroundColor: '#f1f6f6' },
   dailyArt: { position: 'relative', height: 92, overflow: 'hidden', backgroundColor: '#90cbed' },
+  dailyArtDesktop: { height: 156 },
   dailyCopy: { paddingHorizontal: 18, paddingVertical: 17 },
   dailyMeta: {
     color: '#28717a',
