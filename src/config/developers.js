@@ -26,7 +26,12 @@ export const DEVELOPERS = [
     photo: require('../../assets/developers/florenzoe-estacion.jpg'),
     url: '',
   },
-  { name: 'Francisco Rashaun', roles: ['App tester'], url: '' },
+  {
+    name: 'Francisco Rashaun',
+    roles: ['App tester'],
+    photo: require('../../assets/developers/francisco-rashaun.jpg'),
+    url: '',
+  },
   {
     name: 'Katrina Elise Encabo',
     roles: ['App tester'],
