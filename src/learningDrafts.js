@@ -1,4 +1,5 @@
-const MAX_DRAFT_ITEMS = 20;
+const MAX_FLASHCARD_DRAFTS = 20;
+const MAX_IDENTIFICATION_DRAFTS = 4;
 const MAX_QUIZ_DRAFTS_PER_TYPE = 8;
 export const DEFAULT_IMPORT_SELECTION = ["summary", "reviewer"];
 export const IMPORT_MATERIAL_OPTIONS = [
@@ -23,51 +24,21 @@ const GENERIC_IDENTIFICATION_TERMS = new Set([
   "user",
   "users",
 ]);
+const NON_LESSON_SECTION_HEADING =
+  /^(?:assessments?|answers?|references?|bibliography|works cited)\s*:?$/i;
 
 /**
- * Create sentence-completion flashcards and short-answer identification questions
- * locally. Identification drafts require a definition-style source sentence and
- * never turn into fill-in-the-blank prompts.
+ * Create local, definition-based flashcards and short-answer identification
+ * questions. No generated study material uses sentence-completion blanks.
  */
 export function createLearningDrafts(text) {
-  const cards = [];
-  const questions = [];
-  const seenSentences = new Set();
-  const seenQuestions = new Set();
-  const studyText = prepareStudyText(text);
-
-  for (const sentence of splitSentences(studyText)) {
-    if (sentence.length < 24 || sentence.length > 360) continue;
-
-    const normalizedSentence = sentence.toLowerCase().replace(/\s+/g, " ");
-    if (seenSentences.has(normalizedSentence)) continue;
-    seenSentences.add(normalizedSentence);
-
-    const answerToken = findAnswerToken(sentence);
-    if (answerToken) {
-      const answer = answerToken[0];
-      const blankedSentence = blankSentence(sentence, answerToken);
-      cards.push({
-        front: `Complete the sentence: ${blankedSentence}`,
-        back: `${answer}\n\nSource sentence: ${sentence}`,
-      });
-    }
-
-    const identificationQuestion = createIdentificationQuestion(sentence);
-    if (identificationQuestion) {
-      const normalizedPrompt = identificationQuestion.prompt
-        .toLowerCase()
-        .replace(/\s+/g, " ");
-      if (!seenQuestions.has(normalizedPrompt)) {
-        seenQuestions.add(normalizedPrompt);
-        questions.push(identificationQuestion);
-      }
-    }
-  }
+  const definitions = getDefinitionSentences(text);
+  const cards = definitions.map(createDefinitionFlashcard);
+  const questions = definitions.map(createIdentificationQuestion);
 
   return {
-    cards: sampleEvenly(cards, MAX_DRAFT_ITEMS),
-    questions: sampleEvenly(questions, MAX_DRAFT_ITEMS),
+    cards: sampleEvenly(cards, MAX_FLASHCARD_DRAFTS),
+    questions: sampleEvenly(questions, MAX_IDENTIFICATION_DRAFTS),
   };
 }
 
@@ -157,57 +128,53 @@ export function createSummaryText(text) {
 }
 
 export function createReviewerText(text) {
-  const studyText = prepareStudyText(text);
+  const studyText = getMainContentText(text);
   if (!studyText) return "";
   return `Reviewer · local source-based draft\n\n${studyText}`;
 }
 
 function createMultipleChoiceQuestions(text) {
-  const sentences = splitSentences(prepareStudyText(text)).filter(
-    (sentence) => sentence.length >= 32 && sentence.length <= 360,
-  );
-  const tokens = sentences
-    .map(findAnswerToken)
-    .filter(Boolean)
-    .map((match) => match[0]);
-  const pool = [...new Map(tokens.map((token) => [token.toLowerCase(), token])).values()];
-  const questions = [];
+  const definitions = getDefinitionSentences(text);
+  const terms = [...new Map(
+    definitions.map((definition) => [
+      normalizeConcept(definition.term),
+      definition.term,
+    ]),
+  ).values()];
+  if (terms.length < 4) return [];
 
-  for (const sentence of sentences) {
-    const answerMatch = findAnswerToken(sentence);
-    if (!answerMatch) continue;
-    const answer = answerMatch[0];
-    const sentenceWords = new Set(
-      [...sentence.matchAll(/[A-Za-z][A-Za-z'-]{3,}/g)].map((match) =>
-        match[0].toLowerCase(),
-      ),
-    );
-    const distractors = pool.filter(
-      (word) =>
-        word.toLowerCase() !== answer.toLowerCase() &&
-        !sentenceWords.has(word.toLowerCase()),
+  const questions = [];
+  for (const definition of definitions) {
+    const answerKey = normalizeConcept(definition.term);
+    const distractors = terms.filter(
+      (term) => normalizeConcept(term) !== answerKey,
     );
     if (distractors.length < 3) continue;
 
-    const options = [answer, ...distractors.slice(0, 3)];
+    const offset = (questions.length * 3) % distractors.length;
+    const selectedDistractors = Array.from({ length: 3 }, (_, index) =>
+      distractors[(offset + index) % distractors.length],
+    );
+    const options = [definition.term, ...selectedDistractors];
     const shift = questions.length % options.length;
     const rotated = options.slice(shift).concat(options.slice(0, shift));
     const correctIndex = (options.length - shift) % options.length;
     questions.push({
       type: "multiple",
-      prompt: `Which word completes this source sentence?\n${blankSentence(sentence, answerMatch)}`,
+      prompt: `Which term matches this description?\n${getDefinitionClue(definition)}`,
       options: rotated,
       correctIndex,
-      answer,
-      explanation: `The source sentence states: ${sentence}`,
+      answer: definition.term,
+      explanation: `Source definition: ${definition.sourceSentence}`,
     });
   }
+
   return sampleEvenly(questions, MAX_QUIZ_DRAFTS_PER_TYPE);
 }
 
 function createTrueFalseQuestions(text) {
   const sentences = [...new Set(
-    splitSentences(prepareStudyText(text))
+    splitSentences(getMainContentText(text))
       .filter((sentence) => sentence.length >= 24 && sentence.length <= 360)
       .map((sentence) => sentence.trim()),
   )];
@@ -237,15 +204,33 @@ function createTrueFalseQuestions(text) {
   return questions;
 }
 
-function createIdentificationQuestion(sentence) {
-  const definitionSentence = sentence
+function getDefinitionSentences(text) {
+  const definitions = [];
+  const seenTerms = new Set();
+  for (const sentence of splitSentences(getMainContentText(text))) {
+    if (sentence.length < 24 || sentence.length > 360) continue;
+    const definition = parseDefinition(sentence);
+    if (!definition) continue;
+    const key = normalizeConcept(definition.term);
+    if (seenTerms.has(key)) continue;
+    seenTerms.add(key);
+    definitions.push(definition);
+  }
+  return definitions;
+}
+
+function parseDefinition(sentence) {
+  const sourceSentence = sentence
     .trim()
     .replace(/^[•▪◦‣*-]\s+/, "")
     .replace(/^\d+[.)]\s+/, "")
+    .replace(/^(?:definition|what\s+it\s+is|description)\s*[:–—-]?\s+/i, "")
+    .trim();
+  const definitionSentence = sourceSentence
     .replace(/[.!?]+[”’\"')\]]?$/, "")
     .trim();
   const match = definitionSentence.match(
-    /^(.{2,100}?)\s+(refers to|means|is defined as|are defined as|is\s+(?:a|an|the)|are\s+(?:a|an|the)|tells|allows|enables|prevents|provides|converts|describes|represents)\s+(.{12,})$/i,
+    /^(.{2,100}?)\s+(refers to|means|is defined as|are defined as|is\s+(?:a|an|the)|are\s+(?:a|an|the)|tells|allows?|enables?|prevents?|provides?|converts?|describes?|represents?|uses?)\s+(.{12,})$/i,
   );
   if (!match) return null;
 
@@ -254,35 +239,83 @@ function createIdentificationQuestion(sentence) {
     .replace(/^(?:a|an|the)\s+/i, "")
     .replace(/[,:;–—-]+$/, "")
     .trim();
-  const definition = match[3].trim();
+  const clue = match[3].trim();
   const termWords = term.match(/[A-Za-z0-9]+(?:[-'’][A-Za-z0-9]+)*/g) || [];
-  const termWordCount = termWords.length;
   const firstTermWord = termWords[0]?.toLowerCase() || "";
   if (
     term.length < 2 ||
     term.length > 80 ||
-    termWordCount === 0 ||
-    termWordCount > 6 ||
+    termWords.length === 0 ||
+    termWords.length > 6 ||
     STOP_WORDS.has(firstTermWord) ||
-    (termWordCount === 1 && GENERIC_IDENTIFICATION_TERMS.has(firstTermWord)) ||
-    definition.length < 12
+    (termWords.length === 1 && GENERIC_IDENTIFICATION_TERMS.has(firstTermWord)) ||
+    clue.length < 12
   ) {
     return null;
   }
 
-  const connector = match[2].toLowerCase();
-  const prompt = ["tells", "allows", "enables", "prevents", "provides", "converts", "describes", "represents"].includes(connector)
-    ? `Which concept ${connector} ${definition}?`
-    : `Identify the term described by this definition: ${definition}.`;
+  return {
+    term,
+    clue,
+    sourceSentence,
+    connector: match[2].toLowerCase(),
+  };
+}
 
+function getDefinitionClue(definition) {
+  const conceptVerb = {
+    tell: "tells",
+    tells: "tells",
+    allow: "allows",
+    allows: "allows",
+    enable: "enables",
+    enables: "enables",
+    prevent: "prevents",
+    prevents: "prevents",
+    provide: "provides",
+    provides: "provides",
+    convert: "converts",
+    converts: "converts",
+    describe: "describes",
+    describes: "describes",
+    represent: "represents",
+    represents: "represents",
+    use: "uses",
+    uses: "uses",
+  }[definition.connector];
+  if (conceptVerb) {
+    return `A concept that ${conceptVerb} ${definition.clue}.`;
+  }
+  return definition.clue.endsWith(".")
+    ? definition.clue
+    : `${definition.clue}.`;
+}
+
+function createDefinitionFlashcard(definition) {
+  return {
+    front: `What is ${definition.term}?`,
+    back: `${definition.clue}\n\nSource sentence: ${definition.sourceSentence}`,
+  };
+}
+
+function createIdentificationQuestion(definition) {
+  const prompt = `Identify the term described: ${getDefinitionClue(definition)}`;
   return {
     type: "identification",
     prompt,
     options: ["", "", "", ""],
     correctIndex: 0,
-    answer: term,
-    explanation: `Source clue: ${sentence}`,
+    answer: definition.term,
+    explanation: `Source clue: ${definition.sourceSentence}`,
   };
+}
+
+function normalizeConcept(term) {
+  return String(term)
+    .replace(/\([^)]*\)/g, " ")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 }
 
 function getReadableSentences(text, limit, maxLength) {
@@ -305,7 +338,7 @@ function getReadableSentences(text, limit, maxLength) {
 }
 
 function getExplicitSummarySections(text) {
-  const lines = prepareStudyText(text).split(/\r?\n/);
+  const lines = getMainContentText(text).split(/\r?\n/);
   const summaries = [];
   let currentTopic = "";
   let currentSummaryLines = null;
@@ -331,10 +364,7 @@ function getExplicitSummarySections(text) {
       currentSummaryLines = [];
       continue;
     }
-    if (
-      currentSummaryLines &&
-      /^(?:assessmen(?:t)?s?|references|bibliography)\s*$/i.test(value)
-    ) {
+    if (currentSummaryLines && NON_LESSON_SECTION_HEADING.test(value)) {
       flushSummary();
       continue;
     }
@@ -348,23 +378,45 @@ function getExplicitSummarySections(text) {
 function getSummarySource(text) {
   const lines = prepareStudyText(text).split(/\r?\n/);
   const result = [];
-  let skippingAssessmentOrReferences = false;
+  let skippingNonLessonMaterial = false;
 
   for (const line of lines) {
     const value = line.trim();
     if (isPrimarySectionHeading(value)) {
-      skippingAssessmentOrReferences = false;
+      skippingNonLessonMaterial = false;
       result.push(line);
       continue;
     }
-    if (/^(?:assessmen(?:t)?s?|references|bibliography)\s*$/i.test(value)) {
-      skippingAssessmentOrReferences = true;
+    if (NON_LESSON_SECTION_HEADING.test(value)) {
+      skippingNonLessonMaterial = true;
       continue;
     }
-    if (!skippingAssessmentOrReferences) result.push(line);
+    if (!skippingNonLessonMaterial) result.push(line);
   }
 
   return result.join("\n");
+}
+
+function getMainContentText(text) {
+  const lines = prepareStudyText(text).split(/\r?\n/);
+  const result = [];
+  let skippingNonLessonMaterial = false;
+
+  for (const line of lines) {
+    const value = line.trim();
+    if (isPrimarySectionHeading(value)) {
+      skippingNonLessonMaterial = false;
+      result.push(line);
+      continue;
+    }
+    if (NON_LESSON_SECTION_HEADING.test(value)) {
+      skippingNonLessonMaterial = true;
+      continue;
+    }
+    if (!skippingNonLessonMaterial) result.push(line);
+  }
+
+  return result.join("\n").trim();
 }
 
 /**
@@ -421,13 +473,6 @@ function sampleEvenly(items, limit) {
   if (items.length <= limit) return items;
   return Array.from({ length: limit }, (_, index) =>
     items[Math.floor(((index + 0.5) * items.length) / limit)],
-  );
-}
-
-function blankSentence(sentence, answerToken) {
-  return (
-    sentence.slice(0, answerToken.index) +
-    "_____".concat(sentence.slice(answerToken.index + answerToken[0].length))
   );
 }
 
@@ -518,16 +563,5 @@ function isShortHeadingLine(line) {
     value.length <= 70 &&
     !/[.!?]$/.test(value) &&
     !/,/.test(value)
-  );
-}
-
-function findAnswerToken(sentence) {
-  const candidates = [...sentence.matchAll(/[A-Za-z][A-Za-z'-]{3,}/g)].filter(
-    (match) => match[0].length <= 32 && !STOP_WORDS.has(match[0].toLowerCase()),
-  );
-  return candidates.reduce(
-    (longest, candidate) =>
-      candidate[0].length > (longest?.[0].length || 0) ? candidate : longest,
-    null,
   );
 }

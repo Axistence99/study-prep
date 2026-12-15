@@ -24,8 +24,14 @@ const {
   resolveAnswerSubmission,
 } = moduleObject.exports;
 
-test("identification accepts a typed correct answer and marks a wrong answer incorrect", () => {
-  const question = { type: "identification", answer: "retrieval cue" };
+test("saved fill-in identification accepts a typed answer and marks a wrong answer incorrect", () => {
+  const question = {
+    type: "identification",
+    prompt: "Complete the sentence: A cue that begins an action is a _____.",
+    options: ["", "", "", ""],
+    correctIndex: 0,
+    answer: "retrieval cue",
+  };
 
   assert.equal(isAnswerCorrect(question, "  RETRIEVAL   CUE "), true);
   assert.equal(isAnswerCorrect(question, "wrong answer"), false);

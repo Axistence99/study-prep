@@ -194,6 +194,14 @@ export default function SettingsScreen({
         </Pressable>
       </View>
 
+      <View style={styles.accountCard}>
+        <SettingsAction
+          icon="book-open-text"
+          title="Your materials"
+          onPress={onOpenMaterials}
+        />
+      </View>
+
       <View style={styles.card}>
         <View style={styles.cardHeading}>
           <View style={styles.cardIcon}>
@@ -240,14 +248,6 @@ export default function SettingsScreen({
             {audioSaveMessage}
           </Text>
         ) : null}
-      </View>
-
-      <View style={styles.accountCard}>
-        <SettingsAction
-          icon="book-open-text"
-          title="Your materials"
-          onPress={onOpenMaterials}
-        />
       </View>
 
       <View style={styles.accessibilityCard}>

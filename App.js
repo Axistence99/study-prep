@@ -63,6 +63,7 @@ import {
 
 const ACCOUNT_PROMPT_DISMISSED_KEY = '@studyprep/account-prompt-dismissed-v1';
 const INSTALLED_ACCOUNT_PROMPT_DISMISSED_KEY = '@studyprep/account-prompt-installed-dismissed-v1';
+const RECENT_UNIT_STORAGE_KEY = '@studyprep/recent-unit-v1';
 
 function isInstalledPwa() {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return false;
@@ -321,6 +322,16 @@ const sampleUnits = [
     sourceLicenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
   },
 ];
+
+const elementaryMathUnit = {
+  id: 'elementary-mathematics',
+  title: 'Elementary Mathematics',
+  tag: 'GRADES 1–6',
+  group: 'Mathematics',
+  color: '#3e527d',
+  unitPosition: sampleUnits.length,
+  isMath: true,
+};
 
 function getUnitFlashcards(unit) {
   const base = Array.isArray(unit?.flashcards) && unit.flashcards.length > 0
@@ -748,8 +759,10 @@ function StudyPrepApp() {
   const [completedLectures, setCompletedLectures] = useState([]);
   const [savingLectureId, setSavingLectureId] = useState('');
   const [lectureCompletionMessage, setLectureCompletionMessage] = useState('');
+  const [recentlyOpenedUnitId, setRecentlyOpenedUnitId] = useState('');
   const completionLoadSequence = useRef(0);
   const completionMutationSequence = useRef(0);
+  const recentUnitMutationSequence = useRef(0);
   const [unitIndex, setUnitIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [flashcardIndex, setFlashcardIndex] = useState(0);
@@ -794,6 +807,27 @@ function StudyPrepApp() {
       .finally(() => {
         if (active) setThemeReady(true);
       });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const requestSequence = recentUnitMutationSequence.current;
+    AsyncStorage.getItem(RECENT_UNIT_STORAGE_KEY)
+      .then((storedId) => {
+        if (!active || requestSequence !== recentUnitMutationSequence.current) return;
+        if (
+          sampleUnits.some((unit) => unit.id === storedId) ||
+          storedId === elementaryMathUnit.id
+        ) {
+          setRecentlyOpenedUnitId(storedId);
+        } else if (storedId) {
+          AsyncStorage.removeItem(RECENT_UNIT_STORAGE_KEY).catch(() => {});
+        }
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -882,6 +916,15 @@ function StudyPrepApp() {
   }
 
   const selectedUnit = sampleUnits[unitIndex];
+  const recentUnitIndex = sampleUnits.findIndex(
+    (unit) => unit.id === recentlyOpenedUnitId,
+  );
+  const recentUnit =
+    recentlyOpenedUnitId === elementaryMathUnit.id
+      ? elementaryMathUnit
+      : recentUnitIndex >= 0
+        ? sampleUnits[recentUnitIndex]
+        : null;
   const selectedUnitFlashcards = getUnitFlashcards(selectedUnit);
   const activeFlashcard = selectedUnitFlashcards[flashcardIndex] || selectedUnitFlashcards[0];
   const selectedUnitQuizQuestions = getUnitQuizQuestions(selectedUnit);
@@ -897,14 +940,7 @@ function StudyPrepApp() {
       ...sampleUnit,
       unitPosition: position,
     })),
-    {
-      title: 'Elementary Mathematics',
-      tag: 'GRADES 1–6',
-      group: 'Mathematics',
-      color: '#3e527d',
-      unitPosition: sampleUnits.length,
-      isMath: true,
-    },
+    elementaryMathUnit,
   ];
   const filteredLibraryUnits = allLibraryUnits.filter((unit) => {
     const matchesGroup = unitFilter === 'All' || unit.group === unitFilter;
@@ -1251,7 +1287,16 @@ function StudyPrepApp() {
     ['home', 'library', 'settings', 'social'].includes(screen) ||
     (screen === 'materials' && materialsPage === 'list');
 
+  function rememberRecentlyOpenedUnit(unitId) {
+    recentUnitMutationSequence.current += 1;
+    setRecentlyOpenedUnitId(unitId);
+    AsyncStorage.setItem(RECENT_UNIT_STORAGE_KEY, unitId).catch(() => {});
+  }
+
   function openLearningScreen(screenName) {
+    if (screenName === 'math') {
+      rememberRecentlyOpenedUnit(elementaryMathUnit.id);
+    }
     const returnScreen = screen === 'library' ? 'library' : 'home';
     setLearningReturnTo(returnScreen);
     setActiveTab(returnScreen === 'library' ? 'learn' : 'home');
@@ -1262,6 +1307,10 @@ function StudyPrepApp() {
     setScreen(learningReturnTo);
   }
   function openUnit(unitPosition) {
+    const openedUnit = sampleUnits[unitPosition];
+    if (openedUnit) {
+      rememberRecentlyOpenedUnit(openedUnit.id);
+    }
     setLearningReturnTo(screen === 'library' ? 'library' : 'home');
     setActiveTab(screen === 'library' ? 'learn' : 'home');
     setUnitIndex(unitPosition);
@@ -1269,6 +1318,15 @@ function StudyPrepApp() {
     setLectureCompletionMessage('');
     setScreen('unit');
   }
+  function openRecentUnit() {
+    if (!recentUnit) return;
+    if (recentUnit.isMath) {
+      openLearningScreen('math');
+      return;
+    }
+    if (recentUnitIndex >= 0) openUnit(recentUnitIndex);
+  }
+
   function openActivity(screenName) {
     resetPracticeProgress();
     setLectureCompletionMessage('');
@@ -1340,6 +1398,8 @@ function StudyPrepApp() {
           ) : screen === 'home' ? (
             <HomeDashboard
               profilePicture={profilePicture}
+              recentUnit={recentUnit}
+              onOpenRecentUnit={openRecentUnit}
               onDaily={openDailyChallenge}
               onVocabulary={() => openLearningScreen('vocabulary')}
               onMath={() => openLearningScreen('math')}
@@ -1538,26 +1598,6 @@ function StudyPrepApp() {
                       <Text style={styles.featureDescription}>Daily word &amp; quiz</Text>
                     </Pressable>
                   </View>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Explore elementary mathematics"
-                    onPress={() => openLearningScreen('math')}
-                    style={({ pressed, hovered, focused }) => [
-                      styles.featuredPath,
-                      hovered && interaction.hovered,
-                      focused && interaction.focus,
-                      pressed && styles.pressed,
-                    ]}
-                  >
-                    <View style={styles.featuredPathCopy}>
-                      <Text style={styles.featuredPathEyebrow}>FEATURED LEARNING PATH</Text>
-                      <Text style={styles.featuredPathTitle}>Build your math confidence</Text>
-                      <Text style={styles.featuredPathDetail}>Grades 1–6 · Guided practice</Text>
-                    </View>
-                    <View style={styles.featuredPathArrow}>
-                      <AppIcon name="arrow-up-right" size={16} color="#fff" />
-                    </View>
-                  </Pressable>
                 </View>
                 <View
                   style={[
@@ -2527,22 +2567,6 @@ const styles = StyleSheet.create({
   filterChipHovered: { backgroundColor: '#f7f3fb' },
   filterChipText: { color: '#776b82', fontSize: 9, fontWeight: '700' },
   filterChipTextActive: { color: '#fff' },
-  featuredPath: {
-    position: 'relative',
-    minHeight: 125,
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 14,
-    padding: 18,
-    overflow: 'hidden',
-    borderRadius: 19,
-    backgroundColor: '#3e527d',
-  },
-  featuredPathCopy: { flex: 1, minWidth: 0, zIndex: 2, paddingRight: 32 },
-  featuredPathEyebrow: { color: '#bdc9e3', fontSize: 8, lineHeight: 11, fontWeight: '800', letterSpacing: 0.9 },
-  featuredPathTitle: { color: '#fff', fontSize: 16, lineHeight: 21, fontWeight: '800', marginTop: 6 },
-  featuredPathDetail: { color: '#cbd4e7', fontSize: 8, lineHeight: 12, marginTop: 6 },
-  featuredPathArrow: { position: 'absolute', right: 13, bottom: 13, width: 31, height: 31, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', borderRadius: 16 },
   libraryLead: { color: '#8b8094', fontSize: 9, lineHeight: 14, marginTop: 4 },
   noResults: { width: '100%', alignItems: 'center', justifyContent: 'center', padding: 25, borderWidth: 1, borderStyle: 'dashed', borderColor: '#ded5e7', borderRadius: 17 },
   noResultsTitle: { color: '#41334d', fontSize: 12, fontWeight: '800', marginTop: 8 },
