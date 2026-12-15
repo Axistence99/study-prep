@@ -17,7 +17,12 @@ export const DEVELOPERS = [
   { name: 'Eloisa Coralde', roles: ['Documentation', 'App tester'], url: '' },
   { name: 'Florenzoe Estacion', roles: ['App tester'], url: '' },
   { name: 'Francisco Rashaun', roles: ['App tester'], url: '' },
-  { name: 'Katrina Elise Encabo', roles: ['App tester'], url: '' },
+  {
+    name: 'Katrina Elise Encabo',
+    roles: ['App tester'],
+    photo: require('../../assets/developers/katrina-encabo.jpg'),
+    url: '',
+  },
   {
     name: 'Kevin John',
     roles: ['App tester'],
