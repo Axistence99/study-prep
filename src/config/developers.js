@@ -13,7 +13,12 @@ export const DEVELOPERS = [
     photo: require('../../assets/developers/aleksis-ong.jpg'),
     url: '',
   },
-  { name: 'Ciara Fhe Mendoza', roles: ['Documentation', 'App tester'], url: '' },
+  {
+    name: 'Ciara Fhe Mendoza',
+    roles: ['Documentation', 'App tester'],
+    photo: require('../../assets/developers/ciara-mendoza.jpg'),
+    url: '',
+  },
   {
     name: 'Eloisa Coralde',
     roles: ['Documentation', 'App tester'],
