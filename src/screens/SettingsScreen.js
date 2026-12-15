@@ -15,7 +15,7 @@ import useResponsiveLayout from '../hooks/responsive';
 import { loadStoredSession } from '../lib/studyPrepApi';
 import { DEVELOPERS, PROJECT, developerInitials } from '../config/developers';
 
-function SettingsToggle({ title, enabled, onChange }) {
+function SettingsToggle({ title, enabled, onChange, desktop = false }) {
   const theme = useTheme();
   return (
     <Pressable
@@ -32,7 +32,9 @@ function SettingsToggle({ title, enabled, onChange }) {
       {({ focused }) => (
         <>
           <View style={styles.toggleCopy}>
-            <Text style={styles.toggleTitle}>{title}</Text>
+            <Text style={[styles.toggleTitle, desktop && styles.toggleTitleDesktop]}>
+              {title}
+            </Text>
           </View>
           <View style={[styles.toggleTrack, enabled && styles.toggleTrackOn]}>
             <NativeView style={[styles.toggleThumb, enabled && styles.toggleThumbOn]} />
@@ -49,7 +51,7 @@ function SettingsToggle({ title, enabled, onChange }) {
   );
 }
 
-function AppearanceControls({ mode, systemThemeName, onChange }) {
+function AppearanceControls({ mode, systemThemeName, onChange, desktop = false }) {
   const followsSystem = mode === 'system';
   const darkModeEnabled = followsSystem
     ? systemThemeName === 'dark'
@@ -61,10 +63,12 @@ function AppearanceControls({ mode, systemThemeName, onChange }) {
         title="Dark mode"
         enabled={darkModeEnabled}
         onChange={(enabled) => onChange?.(enabled ? 'dark' : 'light')}
+        desktop={desktop}
       />
       <View style={styles.divider} />
       <SettingsToggle
         title="Follow device appearance"
+        desktop={desktop}
         enabled={followsSystem}
         onChange={(enabled) => {
           if (enabled) onChange?.('system');
@@ -75,7 +79,7 @@ function AppearanceControls({ mode, systemThemeName, onChange }) {
   );
 }
 
-function SettingsAction({ icon, title, onPress }) {
+function SettingsAction({ icon, title, onPress, desktop = false }) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -92,7 +96,7 @@ function SettingsAction({ icon, title, onPress }) {
         <AppIcon name={icon} size={18} color="#5d38c7" />
       </View>
       <View style={styles.actionCopy}>
-        <Text style={styles.actionTitle}>{title}</Text>
+        <Text style={[styles.actionTitle, desktop && styles.actionTitleDesktop]}>{title}</Text>
       </View>
       <AppIcon name="arrow-right" size={16} color="#87779d" />
     </Pressable>
@@ -147,7 +151,7 @@ export default function SettingsScreen({
         {
           paddingHorizontal: layout.pagePadding,
           paddingBottom: 116,
-          maxWidth: layout.contentMaxWidth,
+          maxWidth: layout.desktop ? 720 : layout.contentMaxWidth,
         },
       ]}
       keyboardShouldPersistTaps="handled"
@@ -157,8 +161,12 @@ export default function SettingsScreen({
           <AppIcon name="settings-2" size={20} color="#5d38c7" />
         </View>
         <View style={styles.headerCopy}>
-          <Text style={styles.eyebrow}>PERSONALIZE STUDYPREP</Text>
-          <Text style={styles.pageTitle}>Settings</Text>
+          <Text style={[styles.eyebrow, layout.desktop && styles.eyebrowDesktop]}>
+            PERSONALIZE STUDYPREP
+          </Text>
+          <Text style={[styles.pageTitle, layout.desktop && styles.pageTitleDesktop]}>
+            Settings
+          </Text>
         </View>
       </View>
 
@@ -168,17 +176,20 @@ export default function SettingsScreen({
             <AppIcon name="cloud" size={18} color="#5d38c7" />
           </View>
           <View style={styles.cloudAccountCopy}>
-            <Text style={styles.cloudAccountTitle}>
+            <Text style={[styles.cloudAccountTitle, layout.desktop && styles.cloudAccountTitleDesktop]}>
               {describeCloudAccount(cloudSessionLoading, cloudSession)}
             </Text>
             {cloudSession?.user?.email ? (
-              <Text numberOfLines={1} style={styles.cloudAccountEmail}>
+              <Text
+                numberOfLines={1}
+                style={[styles.cloudAccountEmail, layout.desktop && styles.cloudAccountEmailDesktop]}
+              >
                 {cloudSession.user.email}
               </Text>
             ) : null}
           </View>
         </View>
-        <Text style={styles.cloudAccountNotice}>
+        <Text style={[styles.cloudAccountNotice, layout.desktop && styles.cloudAccountNoticeDesktop]}>
           Gemini is restricted to 18+ professional/business learning, with explicit consent for each request.
         </Text>
         <Pressable
@@ -192,7 +203,14 @@ export default function SettingsScreen({
             pressed && interaction.pressed,
           ]}
         >
-          <Text style={styles.cloudSettingsButtonText}>Cloud account &amp; AI settings</Text>
+          <Text
+            style={[
+              styles.cloudSettingsButtonText,
+              layout.desktop && styles.cloudSettingsButtonTextDesktop,
+            ]}
+          >
+            Cloud account &amp; AI settings
+          </Text>
         </Pressable>
       </View>
 
@@ -201,6 +219,7 @@ export default function SettingsScreen({
           icon="book-open-text"
           title="Your materials"
           onPress={onOpenMaterials}
+          desktop={layout.desktop}
         />
       </View>
 
@@ -210,13 +229,16 @@ export default function SettingsScreen({
             <AppIcon name="sun" size={18} color="#5d38c7" />
           </View>
           <View style={styles.cardCopy}>
-            <Text style={styles.cardTitle}>Appearance</Text>
+            <Text style={[styles.cardTitle, layout.desktop && styles.cardTitleDesktop]}>
+              Appearance
+            </Text>
           </View>
         </View>
         <AppearanceControls
           mode={themeMode}
           systemThemeName={systemThemeName}
           onChange={onThemeModeChange}
+          desktop={layout.desktop}
         />
         {themeSaveMessage ? (
           <Text accessibilityLiveRegion="polite" style={styles.message}>
@@ -231,19 +253,23 @@ export default function SettingsScreen({
             <AppIcon name="volume-2" size={18} color="#5d38c7" />
           </View>
           <View style={styles.cardCopy}>
-            <Text style={styles.cardTitle}>Sound</Text>
+            <Text style={[styles.cardTitle, layout.desktop && styles.cardTitleDesktop]}>
+              Sound
+            </Text>
           </View>
         </View>
         <SettingsToggle
           title="Tap sound cues"
           enabled={tapSoundsEnabled}
           onChange={setTapSoundsEnabled}
+          desktop={layout.desktop}
         />
         <View style={styles.divider} />
         <SettingsToggle
           title="Ambient background"
           enabled={ambientEnabled}
           onChange={setAmbientEnabled}
+          desktop={layout.desktop}
         />
         {audioSaveMessage ? (
           <Text accessibilityLiveRegion="polite" style={styles.message}>
@@ -257,9 +283,13 @@ export default function SettingsScreen({
           <AppIcon name="accessibility" size={18} color="#5d38c7" />
         </View>
         <View style={styles.accessibilityCopy}>
-          <Text style={styles.accessibilityTitle}>Motion &amp; accessibility</Text>
+          <Text style={[styles.accessibilityTitle, layout.desktop && styles.accessibilityTitleDesktop]}>
+            Motion &amp; accessibility
+          </Text>
         </View>
-        <Text style={styles.preferenceValue}>{reducedMotion ? 'Reduced' : 'Standard'}</Text>
+        <Text style={[styles.preferenceValue, layout.desktop && styles.preferenceValueDesktop]}>
+          {reducedMotion ? 'Reduced' : 'Standard'}
+        </Text>
       </View>
 
       <View style={styles.card}>
@@ -268,34 +298,49 @@ export default function SettingsScreen({
             <AppIcon name="users-round" size={18} color="#5d38c7" />
           </View>
           <View style={styles.cardCopy}>
-            <Text style={styles.cardTitle}>About the developers</Text>
+            <Text style={[styles.cardTitle, layout.desktop && styles.cardTitleDesktop]}>
+              About the developers
+            </Text>
           </View>
         </View>
-        <View style={styles.developerList}>
+        <View style={[styles.developerList, layout.desktop && styles.developerListDesktop]}>
           {DEVELOPERS.map((developer, index) => (
-            <View key={developer.name} style={styles.developerRow}>
+            <View
+              key={developer.name}
+              style={[styles.developerRow, layout.desktop && styles.developerRowDesktop]}
+            >
               {developer.photo ? (
                 <Image
                   accessibilityIgnoresInvertColors
                   source={developer.photo}
-                  style={styles.developerPhoto}
+                  style={[styles.developerPhoto, layout.desktop && styles.developerPhotoDesktop]}
                 />
               ) : (
                 <View
                   style={[
                     styles.developerAvatar,
+                    layout.desktop && styles.developerAvatarDesktop,
                     index % 2 === 1 && styles.developerAvatarAlternate,
                   ]}
                 >
-                  <Text style={styles.developerInitials}>
+                  <Text
+                    style={[
+                      styles.developerInitials,
+                      layout.desktop && styles.developerInitialsDesktop,
+                    ]}
+                  >
                     {developerInitials(developer.name)}
                   </Text>
                 </View>
               )}
               <View style={styles.developerCopy}>
-                <Text style={styles.developerName}>{developer.name}</Text>
+                <Text style={[styles.developerName, layout.desktop && styles.developerNameDesktop]}>
+                  {developer.name}
+                </Text>
                 {developer.roles.length ? (
-                  <Text style={styles.developerRole}>
+                  <Text
+                    style={[styles.developerRole, layout.desktop && styles.developerRoleDesktop]}
+                  >
                     {developer.roles.join(' · ')}
                   </Text>
                 ) : null}
@@ -304,10 +349,12 @@ export default function SettingsScreen({
           ))}
         </View>
         <View style={styles.divider} />
-        <Text style={styles.aboutMeta}>
+        <Text style={[styles.aboutMeta, layout.desktop && styles.aboutMetaDesktop]}>
           {`${PROJECT.name} v${PROJECT.version} · ${PROJECT.course}`}
         </Text>
-        <Text style={styles.aboutMeta}>{PROJECT.stack}</Text>
+        <Text style={[styles.aboutMeta, layout.desktop && styles.aboutMetaDesktop]}>
+          {PROJECT.stack}
+        </Text>
       </View>
     </ScrollView>
   );
@@ -511,4 +558,25 @@ const styles = StyleSheet.create({
   developerName: { color: '#372a45', fontSize: 11, lineHeight: 15, fontWeight: '800' },
   developerRole: { color: '#6d5a84', fontSize: 9, lineHeight: 13, marginTop: 2 },
   aboutMeta: { color: '#6d5a84', fontSize: 9, lineHeight: 13 },
+  // Desktop only: same palette, larger scale and a wider grid, because the
+  // phone sizes read as footnotes on a 1300px window.
+  eyebrowDesktop: { fontSize: 11, lineHeight: 15 },
+  pageTitleDesktop: { fontSize: 30, lineHeight: 36 },
+  cardTitleDesktop: { fontSize: 15, lineHeight: 20 },
+  developerListDesktop: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 2 },
+  developerRowDesktop: { width: '48%', minHeight: 52 },
+  developerAvatarDesktop: { width: 44, height: 44, borderRadius: 22 },
+  developerInitialsDesktop: { fontSize: 13 },
+  developerPhotoDesktop: { width: 44, height: 44, borderRadius: 22 },
+  developerNameDesktop: { fontSize: 14, lineHeight: 19 },
+  developerRoleDesktop: { fontSize: 12, lineHeight: 16 },
+  aboutMetaDesktop: { fontSize: 12, lineHeight: 17 },
+  toggleTitleDesktop: { fontSize: 14, lineHeight: 19 },
+  actionTitleDesktop: { fontSize: 14, lineHeight: 19 },
+  cloudAccountTitleDesktop: { fontSize: 15, lineHeight: 20 },
+  cloudAccountEmailDesktop: { fontSize: 12, lineHeight: 16 },
+  cloudAccountNoticeDesktop: { fontSize: 12, lineHeight: 18 },
+  cloudSettingsButtonTextDesktop: { fontSize: 13, lineHeight: 18 },
+  accessibilityTitleDesktop: { fontSize: 13, lineHeight: 17 },
+  preferenceValueDesktop: { fontSize: 11, lineHeight: 15 },
 });

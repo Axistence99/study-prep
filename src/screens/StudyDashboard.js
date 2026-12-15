@@ -1787,7 +1787,7 @@ export function ProgressDashboard({ savedCount, completedLectureCount = 0, onLea
   );
 }
 
-export function BottomNavigation({ active, onNavigate }) {
+export function BottomNavigation({ active, onNavigate, desktop = false }) {
   const items = [
     { key: 'home', icon: 'house', label: 'Home' },
     { key: 'learn', icon: 'book-open', label: 'Learn' },
@@ -1796,7 +1796,10 @@ export function BottomNavigation({ active, onNavigate }) {
     { key: 'settings', icon: 'settings', label: 'Settings' },
   ];
   return (
-    <View style={styles.bottomNav} accessibilityRole="tablist">
+    <View
+      style={[styles.bottomNav, desktop && styles.bottomNavDesktop]}
+      accessibilityRole="tablist"
+    >
       {items.map((item) => {
         const selected = active === item.key;
         return (
@@ -1821,7 +1824,15 @@ export function BottomNavigation({ active, onNavigate }) {
                 color={selected ? '#5d38c7' : '#998da2'}
               />
             </AnimatedTabIcon>
-            <Text style={[styles.bottomNavLabel, selected && styles.bottomNavLabelSelected]}>{item.label}</Text>
+            <Text
+              style={[
+                styles.bottomNavLabel,
+                desktop && styles.bottomNavLabelDesktop,
+                selected && styles.bottomNavLabelSelected,
+              ]}
+            >
+              {item.label}
+            </Text>
           </Pressable>
         );
       })}
@@ -2440,6 +2451,15 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 8,
   },
+  // Desktop keeps the same bar and colours, but stops it stretching the full
+  // window: capped at 560 and centred, which puts the five tabs about 110px
+  // apart instead of 248px.
+  bottomNavDesktop: {
+    left: 0,
+    right: 0,
+    marginHorizontal: 'auto',
+    maxWidth: 560,
+  },
   bottomNavItem: {
     flex: 1,
     minWidth: 0,
@@ -2452,6 +2472,7 @@ const styles = StyleSheet.create({
   bottomNavItemHovered: { backgroundColor: '#f7f4fb' },
   bottomNavIconWrap: { width: 22, height: 24, alignItems: 'center', justifyContent: 'center' },
   bottomNavLabel: { color: '#92889b', fontSize: 8, lineHeight: 11, fontWeight: '700' },
+  bottomNavLabelDesktop: { fontSize: 11, lineHeight: 15 },
   bottomNavLabelSelected: { color: '#5d38c7' },
   hovered: { opacity: 0.92 },
   focused: {

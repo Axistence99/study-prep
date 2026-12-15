@@ -1851,7 +1851,11 @@ function StudyPrepApp() {
           )}
         </Entrance>
         {showBottomNavigation ? (
-          <BottomNavigation active={activeTab} onNavigate={navigateTab} />
+          <BottomNavigation
+            active={activeTab}
+            onNavigate={navigateTab}
+            desktop={layout.desktop}
+          />
         ) : null}
         <Modal
           visible={accountPromptVisible}
