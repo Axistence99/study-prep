@@ -28,19 +28,19 @@ export const DEVELOPERS = [
   },
   {
     name: 'Francisco Rashaun',
-    roles: ['App tester'],
+    roles: ['UX/UI Designer', 'App tester'],
     photo: require('../../assets/developers/francisco-rashaun.jpg'),
     url: '',
   },
   {
     name: 'Katrina Elise Encabo',
-    roles: ['App tester'],
+    roles: ['UX/UI Designer', 'App tester'],
     photo: require('../../assets/developers/katrina-encabo.jpg'),
     url: '',
   },
   {
     name: 'Kevin John',
-    roles: ['App tester'],
+    roles: ['UX/UI Designer', 'App tester'],
     photo: require('../../assets/developers/kevin-pataray.jpg'),
     url: '',
   },

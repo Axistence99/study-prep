@@ -45,6 +45,15 @@ test("Ciara and Eloisa are credited for documentation", () => {
   }
 });
 
+test("Francisco, Katrina and Kevin are credited as UX/UI designers", () => {
+  for (const name of ["Francisco Rashaun", "Katrina Elise Encabo", "Kevin John"]) {
+    assert.ok(rolesOf(name).includes("UX/UI Designer"), `${name} roles: ${rolesOf(name).join(", ")}`);
+  }
+  for (const name of ["Aleksis Ong", "Ciara Fhe Mendoza", "Eloisa Coralde", "Florenzoe Estacion"]) {
+    assert.ok(!rolesOf(name).includes("UX/UI Designer"), `${name} should not be a designer`);
+  }
+});
+
 test("every member is labelled an app tester", () => {
   const missing = entries.filter((entry) => !entry.roles.includes("App tester")).map((e) => e.name);
   assert.deepEqual(missing, [], `missing the app tester label: ${missing.join(", ")}`);
