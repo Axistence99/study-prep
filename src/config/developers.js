@@ -27,7 +27,7 @@ export const DEVELOPERS = [
   },
   {
     name: 'Florenzoe Estacion',
-    roles: ['App tester'],
+    roles: ['Developer', 'App tester'],
     photo: require('../../assets/developers/florenzoe-estacion.jpg'),
     url: '',
   },

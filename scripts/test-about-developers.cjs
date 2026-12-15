@@ -56,6 +56,13 @@ test("Francisco, Katrina and Kevin are credited as UX/UI designers", () => {
   }
 });
 
+test("Florenzoe Estacion is credited as a developer", () => {
+  assert.ok(
+    rolesOf("Florenzoe Estacion").includes("Developer"),
+    `roles: ${rolesOf("Florenzoe Estacion").join(", ")}`,
+  );
+});
+
 test("the team is labelled app testers, except the leader", () => {
   const others = entries.filter((entry) => entry.name !== "Aleksis Ong");
   const missing = others.filter((entry) => !entry.roles.includes("App tester")).map((e) => e.name);
