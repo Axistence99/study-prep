@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const { test } = require('node:test');
 const babel = require('@babel/core');
 
-const sourcePath = path.join(__dirname, '..', 'src', 'dailyChallengeQuestions.js');
+const sourcePath = path.join(__dirname, '..', 'src', 'data', 'dailyChallengeQuestions.js');
 const transformed = babel.transformSync(fs.readFileSync(sourcePath, 'utf8'), {
   babelrc: false,
   configFile: false,

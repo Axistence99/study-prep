@@ -5,7 +5,7 @@ import {
   ThemedPressable as Pressable,
   ThemedText as Text,
   ThemedView as View,
-} from './ThemeRuntime';
+} from '../theme/ThemeRuntime';
 import AppIcon from './AppIcon';
 
 const INSTALL_PROMPT_DISMISSED_AT_KEY = 'studyprep.pwaInstallDismissedAt.v2';

@@ -1,22 +1,22 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Analytics } from '@vercel/analytics/react';
-import { AudioProvider } from './src/AudioRuntime';
-import { builtInPracticeAdditions } from './src/builtInPracticeAdditions';
-import MyMaterials from './src/MyMaterials';
-import ProfileSettings from './src/ProfileSettings';
-import SettingsScreen from './src/SettingsScreen';
-import FriendsScreen from './src/FriendsScreen';
-import AppIcon from './src/AppIcon';
-import PwaInstallControl from './src/PwaInstallControl';
-import AppErrorBoundary from './src/AppErrorBoundary';
-import useResponsiveLayout, { widthForColumns } from './src/responsive';
+import { AudioProvider } from './src/lib/AudioRuntime';
+import { builtInPracticeAdditions } from './src/data/builtInPracticeAdditions';
+import MyMaterials from './src/screens/MyMaterials';
+import ProfileSettings from './src/screens/ProfileSettings';
+import SettingsScreen from './src/screens/SettingsScreen';
+import FriendsScreen from './src/screens/FriendsScreen';
+import AppIcon from './src/components/AppIcon';
+import PwaInstallControl from './src/components/PwaInstallControl';
+import AppErrorBoundary from './src/components/AppErrorBoundary';
+import useResponsiveLayout, { widthForColumns } from './src/hooks/responsive';
 import {
   BottomNavigation,
   DailyChallenge,
   HomeDashboard,
-} from './src/StudyDashboard';
-import { interaction, palette, radii, themes, isThemeMode } from './src/designTokens';
+} from './src/screens/StudyDashboard';
+import { interaction, palette, radii, themes, isThemeMode } from './src/theme/designTokens';
 import {
   applyThemeToDocument,
   readWebThemeMode,
@@ -34,24 +34,24 @@ import {
   ThemedText as Text,
   ThemedTextInput as TextInput,
   ThemedView as View,
-} from './src/ThemeRuntime';
-import Vocabulary from './src/Vocabulary';
-import FlipCard from './src/FlipCard';
-import Entrance from './src/Entrance';
-import useReducedMotion from './src/useReducedMotion';
-import ElementaryMath from './src/ElementaryMath';
-import WebHoverMotion from './src/WebHoverMotion';
+} from './src/theme/ThemeRuntime';
+import Vocabulary from './src/screens/Vocabulary';
+import FlipCard from './src/components/FlipCard';
+import Entrance from './src/screens/Entrance';
+import useReducedMotion from './src/hooks/useReducedMotion';
+import ElementaryMath from './src/screens/ElementaryMath';
+import WebHoverMotion from './src/components/WebHoverMotion';
 import {
   getProfile,
   isApiConfigured,
   loadStoredSession,
   setLectureCompletion,
-} from './src/studyPrepApi';
+} from './src/lib/studyPrepApi';
 import {
   completedLecturesCacheKey,
   completedLecturesQueueKey,
   profileAvatarCacheKey,
-} from './src/profileStorage';
+} from './src/lib/profileStorage';
 import {
   BackHandler,
   Linking,

@@ -7,10 +7,10 @@ import {
   ThemedText as Text,
   ThemedTextInput as TextInput,
   ThemedView as View,
-} from './ThemeRuntime';
-import AppIcon from './AppIcon';
-import { interaction, palette, radii } from './designTokens';
-import useResponsiveLayout from './responsive';
+} from '../theme/ThemeRuntime';
+import AppIcon from '../components/AppIcon';
+import { interaction, palette, radii } from '../theme/designTokens';
+import useResponsiveLayout from '../hooks/responsive';
 import {
   getFriendInviteCode,
   getFriendProfile,
@@ -20,7 +20,7 @@ import {
   removeFriend,
   respondToFriendRequest,
   sendFriendRequest,
-} from './studyPrepApi';
+} from '../lib/studyPrepApi';
 
 function formatDate(value) {
   if (!value) return '';

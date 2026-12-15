@@ -9,12 +9,12 @@ import {
   ThemedScrollView as ScrollView,
   ThemedText as Text,
   ThemedView as View,
-} from './ThemeRuntime';
-import useResponsiveLayout from './responsive';
-import AppIcon from './AppIcon';
-import { interaction, palette } from './designTokens';
-import useReducedMotion from './useReducedMotion';
-import { DAILY_CHALLENGE_QUESTION_COUNT, getDailyChallengeQuestions } from './dailyChallengeQuestions';
+} from '../theme/ThemeRuntime';
+import useResponsiveLayout from '../hooks/responsive';
+import AppIcon from '../components/AppIcon';
+import { interaction, palette } from '../theme/designTokens';
+import useReducedMotion from '../hooks/useReducedMotion';
+import { DAILY_CHALLENGE_QUESTION_COUNT, getDailyChallengeQuestions } from '../data/dailyChallengeQuestions';
 
 const topicIconColors = {
   math: '#40547e',
@@ -648,7 +648,7 @@ export function HomeDashboard({
       : null;
   const discoveryImageSource = discoveryImageUrl
     ? { uri: discoveryImageUrl }
-    : require('../assets/featured-sky.jpg');
+    : require('../../assets/featured-sky.jpg');
   const discoveryImageAlt = discoveryImageUrl
     ? featuredDiscovery.alt
     : offlineDiscovery.alt;

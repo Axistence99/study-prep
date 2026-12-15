@@ -1,5 +1,5 @@
 import React from 'react';
-import { resolveSemanticColor, useTheme } from './ThemeRuntime';
+import { resolveSemanticColor, useTheme } from '../theme/ThemeRuntime';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import ArrowRight from 'lucide-react-native/icons/arrow-right';
 import ArrowUpRight from 'lucide-react-native/icons/arrow-up-right';

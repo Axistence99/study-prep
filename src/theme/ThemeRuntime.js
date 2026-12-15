@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useRef } from 'react';
 import * as Native from 'react-native';
 import { isThemeMode, themes } from './designTokens';
-import { useAudio } from './AudioRuntime';
+import { useAudio } from '../lib/AudioRuntime';
 
 export const THEME_STORAGE_KEY = '@studyprep/theme-mode-v1';
 export const WEB_THEME_STORAGE_KEY = 'studyprep.themeMode.v1';

@@ -10,10 +10,10 @@ import {
   ThemedText as Text,
   ThemedTextInput as TextInput,
   ThemedView as View,
-} from './ThemeRuntime';
-import AppIcon from './AppIcon';
-import { interaction, palette, radii } from './designTokens';
-import useResponsiveLayout from './responsive';
+} from '../theme/ThemeRuntime';
+import AppIcon from '../components/AppIcon';
+import { interaction, palette, radii } from '../theme/designTokens';
+import useResponsiveLayout from '../hooks/responsive';
 import {
   clearStoredSession,
   deleteProfileAvatar,
@@ -22,11 +22,11 @@ import {
   loadStoredSession,
   updateProfile,
   uploadProfileAvatar,
-} from './studyPrepApi';
+} from '../lib/studyPrepApi';
 import {
   PROFILE_NAME_STORAGE_KEY,
   profileAvatarCacheKey,
-} from './profileStorage';
+} from '../lib/profileStorage';
 
 const MAX_PROFILE_NAME_LENGTH = 32;
 const MAX_SOURCE_IMAGE_BYTES = 20 * 1024 * 1024;

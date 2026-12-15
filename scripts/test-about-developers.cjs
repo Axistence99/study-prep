@@ -5,8 +5,8 @@ const path = require("node:path");
 
 const read = (...parts) => readFileSync(path.join(__dirname, "..", ...parts), "utf8");
 
-const settings = read("src", "SettingsScreen.js");
-const developers = read("src", "developers.js");
+const settings = read("src", "screens", "SettingsScreen.js");
+const developers = read("src", "config", "developers.js");
 
 const entries = [...developers.matchAll(/\{\s*name:\s*'([^']+)',\s*roles:\s*\[([^\]]*)\]/g)].map(
   (match) => ({
@@ -25,7 +25,7 @@ test("every team member is listed once", () => {
 });
 
 test("the settings screen renders the credits from one source of truth", () => {
-  assert.match(settings, /from '\.\/developers'/);
+  assert.match(settings, /from '[^']*developers'/);
   assert.match(settings, /\{DEVELOPERS\.map\(\(developer, index\) => \(/);
   assert.match(settings, /About the developers/);
   assert.match(settings, /developerInitials\(developer\.name\)/);
@@ -61,7 +61,7 @@ test("the GitHub button is gone from the section", () => {
 });
 
 test("the credits icon exists in the icon set", () => {
-  const icons = read("src", "AppIcon.js");
+  const icons = read("src", "components", "AppIcon.js");
   const used = [...settings.matchAll(/<AppIcon name="([^"]+)"/g)].map((match) => match[1]);
   const registered = new Set(
     [...icons.matchAll(/^\s*(?:'([^']+)'|([A-Za-z][\w-]*)):\s*[A-Z]/gm)].map(

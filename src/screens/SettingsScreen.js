@@ -6,14 +6,14 @@ import {
   ThemedText as Text,
   ThemedView as View,
   useTheme,
-} from './ThemeRuntime';
-import AppIcon from './AppIcon';
-import { useAudio } from './AudioRuntime';
-import { interaction, palette } from './designTokens';
-import useReducedMotion from './useReducedMotion';
-import useResponsiveLayout from './responsive';
-import { loadStoredSession } from './studyPrepApi';
-import { DEVELOPERS, PROJECT, developerInitials } from './developers';
+} from '../theme/ThemeRuntime';
+import AppIcon from '../components/AppIcon';
+import { useAudio } from '../lib/AudioRuntime';
+import { interaction, palette } from '../theme/designTokens';
+import useReducedMotion from '../hooks/useReducedMotion';
+import useResponsiveLayout from '../hooks/responsive';
+import { loadStoredSession } from '../lib/studyPrepApi';
+import { DEVELOPERS, PROJECT, developerInitials } from '../config/developers';
 
 function SettingsToggle({ title, enabled, onChange }) {
   const theme = useTheme();

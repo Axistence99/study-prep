@@ -5,7 +5,7 @@ const vm = require("node:vm");
 const { test } = require("node:test");
 const babel = require("@babel/core");
 
-const sourcePath = path.join(__dirname, "..", "src", "learningDrafts.js");
+const sourcePath = path.join(__dirname, "..", "src", "lib", "learningDrafts.js");
 const transformed = babel.transformSync(fs.readFileSync(sourcePath, "utf8"), {
   babelrc: false,
   configFile: false,

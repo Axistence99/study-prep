@@ -5,14 +5,14 @@ import {
   ThemedText as Text,
   ThemedTextInput as TextInput,
   ThemedView as View,
-} from "./ThemeRuntime";
-import useResponsiveLayout from "./responsive";
-import { controlSize, interaction, palette, radii } from "./designTokens";
-import AppIcon from "./AppIcon";
+} from '../theme/ThemeRuntime';
+import useResponsiveLayout from '../hooks/responsive';
+import { controlSize, interaction, palette, radii } from '../theme/designTokens';
+import AppIcon from '../components/AppIcon';
 import {
   createImportedMaterialDrafts,
   IMPORT_MATERIAL_OPTIONS,
-} from "./learningDrafts";
+} from '../lib/learningDrafts';
 
 function getMaterialPreview(material) {
   if (material.kind === "notes") {

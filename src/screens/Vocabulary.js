@@ -5,11 +5,11 @@ import {
   ThemedScrollView as ScrollView,
   ThemedText as Text,
   ThemedView as View,
-} from './ThemeRuntime';
-import useResponsiveLayout from './responsive';
-import { controlSize, interaction, palette, radii } from './designTokens';
+} from '../theme/ThemeRuntime';
+import useResponsiveLayout from '../hooks/responsive';
+import { controlSize, interaction, palette, radii } from '../theme/designTokens';
 import Entrance from './Entrance';
-import AppIcon from './AppIcon';
+import AppIcon from '../components/AppIcon';
 
 // A small curated list keeps the daily word and the quiz topics predictable and appropriate for learners.
 const CURATED_WORDS = [

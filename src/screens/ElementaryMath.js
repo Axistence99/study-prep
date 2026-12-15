@@ -5,13 +5,13 @@ import {
   ThemedScrollView as ScrollView,
   ThemedText as Text,
   ThemedView as View,
-} from './ThemeRuntime';
-import useResponsiveLayout, { widthForColumns } from './responsive';
-import { controlSize, interaction, palette, radii } from './designTokens';
+} from '../theme/ThemeRuntime';
+import useResponsiveLayout, { widthForColumns } from '../hooks/responsive';
+import { controlSize, interaction, palette, radii } from '../theme/designTokens';
 import Entrance from './Entrance';
-import { mathTiers } from './mathLessons';
-import { additionalMathPractice } from './mathPractice';
-import AppIcon from './AppIcon';
+import { mathTiers } from '../data/mathLessons';
+import { additionalMathPractice } from '../data/mathPractice';
+import AppIcon from '../components/AppIcon';
 
 export default function ElementaryMath({ onExit }) {
   const layout = useResponsiveLayout();
