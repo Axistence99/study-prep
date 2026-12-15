@@ -33,10 +33,12 @@ test("the settings screen renders the credits from one source of truth", () => {
   assert.match(settings, /key=\{developer\.name\}/);
 });
 
-test("Aleksis Ong is credited as lead developer and group leader", () => {
+test("Aleksis Ong leads the project, the build and the pitch", () => {
   const roles = rolesOf("Aleksis Ong");
-  assert.ok(roles.includes("Lead developer"), `roles: ${roles.join(", ")}`);
-  assert.ok(roles.includes("Group leader"), `roles: ${roles.join(", ")}`);
+  for (const expected of ["Project Leader", "Lead Developer", "Pitch Lead"]) {
+    assert.ok(roles.includes(expected), `missing ${expected}; roles: ${roles.join(", ")}`);
+  }
+  assert.ok(!roles.includes("Group leader"), `stale role; roles: ${roles.join(", ")}`);
 });
 
 test("Ciara and Eloisa are credited for documentation", () => {

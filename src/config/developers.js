@@ -9,7 +9,7 @@
 export const DEVELOPERS = [
   {
     name: 'Aleksis Ong',
-    roles: ['Lead developer', 'Group leader', 'App tester'],
+    roles: ['Project Leader', 'Lead Developer', 'Pitch Lead', 'App tester'],
     photo: require('../../assets/developers/aleksis-ong.jpg'),
     url: '',
   },
