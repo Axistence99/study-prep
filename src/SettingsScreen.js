@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View as NativeView } from 'react-native';
+import { Linking, StyleSheet, View as NativeView } from 'react-native';
 import {
   ThemedPressable as Pressable,
   ThemedScrollView as ScrollView,
@@ -13,6 +13,7 @@ import { interaction, palette } from './designTokens';
 import useReducedMotion from './useReducedMotion';
 import useResponsiveLayout from './responsive';
 import { loadStoredSession } from './studyPrepApi';
+import { DEVELOPERS, PROJECT, developerInitials } from './developers';
 
 function SettingsToggle({ title, enabled, onChange }) {
   const theme = useTheme();
@@ -258,6 +259,57 @@ export default function SettingsScreen({
         </View>
         <Text style={styles.preferenceValue}>{reducedMotion ? 'Reduced' : 'Standard'}</Text>
       </View>
+
+      <View style={styles.card}>
+        <View style={styles.cardHeading}>
+          <View style={styles.cardIcon}>
+            <AppIcon name="users-round" size={18} color="#5d38c7" />
+          </View>
+          <View style={styles.cardCopy}>
+            <Text style={styles.cardTitle}>About the developers</Text>
+          </View>
+        </View>
+        <View style={styles.developerList}>
+          {DEVELOPERS.map((developer, index) => (
+            <View key={developer.name} style={styles.developerRow}>
+              <View
+                style={[
+                  styles.developerAvatar,
+                  index % 2 === 1 && styles.developerAvatarAlternate,
+                ]}
+              >
+                <Text style={styles.developerInitials}>
+                  {developerInitials(developer.name)}
+                </Text>
+              </View>
+              <View style={styles.developerCopy}>
+                <Text style={styles.developerName}>{developer.name}</Text>
+                {developer.role ? (
+                  <Text style={styles.developerRole}>{developer.role}</Text>
+                ) : null}
+              </View>
+            </View>
+          ))}
+        </View>
+        <View style={styles.divider} />
+        <Text style={styles.aboutMeta}>
+          {`${PROJECT.name} v${PROJECT.version} · ${PROJECT.course}`}
+        </Text>
+        <Text style={styles.aboutMeta}>{PROJECT.stack}</Text>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel="Open the StudyPrep project on GitHub"
+          onPress={() => Linking.openURL(PROJECT.repoUrl).catch(() => {})}
+          style={({ pressed, hovered, focused }) => [
+            styles.repoButton,
+            hovered && styles.repoButtonHovered,
+            focused && interaction.focus,
+            pressed && interaction.pressed,
+          ]}
+        >
+          <Text style={styles.repoButtonText}>View the project on GitHub</Text>
+        </Pressable>
+      </View>
     </ScrollView>
   );
 }
@@ -307,4 +359,16 @@ const styles = StyleSheet.create({
   accessibilityCopy: { flex: 1, minWidth: 0 },
   accessibilityTitle: { color: '#49395a', fontSize: 10, lineHeight: 14, fontWeight: '800' },
   preferenceValue: { color: '#6d5a84', fontSize: 8, lineHeight: 12, fontWeight: '800' },
+  developerList: { gap: 4 },
+  developerRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 5 },
+  developerAvatar: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: 17, backgroundColor: '#f0eafd' },
+  developerAvatarAlternate: { backgroundColor: '#e7f1f2' },
+  developerInitials: { color: '#5d38c7', fontSize: 11, fontWeight: '800', letterSpacing: 0.3 },
+  developerCopy: { flex: 1, minWidth: 0 },
+  developerName: { color: '#372a45', fontSize: 11, lineHeight: 15, fontWeight: '800' },
+  developerRole: { color: '#6d5a84', fontSize: 9, lineHeight: 13, marginTop: 2 },
+  aboutMeta: { color: '#6d5a84', fontSize: 9, lineHeight: 13 },
+  repoButton: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: 12, backgroundColor: '#f0eafd' },
+  repoButtonHovered: { backgroundColor: '#e9e0f5' },
+  repoButtonText: { color: '#5d38c7', fontSize: 11, lineHeight: 15, fontWeight: '800', textAlign: 'center' },
 });
