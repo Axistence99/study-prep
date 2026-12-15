@@ -5,10 +5,10 @@ import {
   ThemedPressable as Pressable,
   ThemedText as Text,
   ThemedView as View,
-} from './ThemeRuntime';
-import { interaction, palette, radii } from './designTokens';
+} from '../theme/ThemeRuntime';
+import { interaction, palette, radii } from '../theme/designTokens';
 import AppIcon from './AppIcon';
-import useReducedMotion from './useReducedMotion';
+import useReducedMotion from '../hooks/useReducedMotion';
 
 const styles = {
   pressable: { width: '100%', borderRadius: radii.panel },

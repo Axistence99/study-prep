@@ -3,7 +3,7 @@ const { readFileSync } = require("node:fs");
 const test = require("node:test");
 const path = require("node:path");
 
-const source = readFileSync(path.join(__dirname, "..", "src", "MyMaterials.js"), "utf8");
+const source = readFileSync(path.join(__dirname, "..", "src", "screens", "MyMaterials.js"), "utf8");
 const fieldStart = source.indexOf("function Field({");
 const fieldEnd = source.indexOf("\nfunction Header", fieldStart);
 assert.notEqual(fieldStart, -1, "Field component should exist");

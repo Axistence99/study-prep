@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Easing, Platform } from 'react-native';
-import { ThemedAnimated as Animated } from './ThemeRuntime';
-import useReducedMotion from './useReducedMotion';
+import { ThemedAnimated as Animated } from '../theme/ThemeRuntime';
+import useReducedMotion from '../hooks/useReducedMotion';
 
 // A short entrance only; navigation and actions never wait for animation.
 const animateOnThisPlatform = Platform.OS !== 'web';

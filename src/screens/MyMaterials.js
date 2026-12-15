@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import AppIcon from "./AppIcon";
-import useResponsiveLayout, { widthForColumns } from "./responsive";
-import { controlSize, interaction, palette, radii } from "./designTokens";
+import AppIcon from '../components/AppIcon';
+import useResponsiveLayout, { widthForColumns } from '../hooks/responsive';
+import { controlSize, interaction, palette, radii } from '../theme/designTokens';
 import { Linking, Platform, StyleSheet } from "react-native";
 import {
   ThemedImage as Image,
@@ -10,28 +10,28 @@ import {
   ThemedText as Text,
   ThemedTextInput as TextInput,
   ThemedView as View,
-} from "./ThemeRuntime";
+} from '../theme/ThemeRuntime';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as DocumentPicker from "expo-document-picker";
-import DocumentImportPreview from "./DocumentImportPreview";
+import DocumentImportPreview from './DocumentImportPreview';
 import {
   createImportedMaterialDrafts,
   createLearningDrafts,
   DEFAULT_IMPORT_SELECTION,
-} from "./learningDrafts";
+} from '../lib/learningDrafts';
 import {
   DOCUMENT_MIME_TYPES,
   DocumentImportError,
   extractDocumentText,
-} from "./documentImport";
+} from '../lib/documentImport';
 import {
   getCorrectAnswer,
   isAnswerCorrect,
   normalizeAnswer,
   resolveAnswerSubmission,
-} from "./materialQuizLogic";
-import FlipCard from "./FlipCard";
-import Entrance from "./Entrance";
+} from '../lib/materialQuizLogic';
+import FlipCard from '../components/FlipCard';
+import Entrance from './Entrance';
 import {
   apiRequest,
   applyCloudOperation,
@@ -43,7 +43,7 @@ import {
   loadStoredSession,
   saveStoredSession,
   syncMaterialCollection,
-} from "./studyPrepApi";
+} from '../lib/studyPrepApi';
 
 const STORAGE_KEY = "@prepcrux/materials-v1";
 const CLOUD_OWNER_KEY = "@studyprep/cloud-owner-v1";
@@ -2834,7 +2834,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
-  buttonContent: { width: "100%", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  buttonContent: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
   buttonTextWithIcon: { flex: 1, flexShrink: 1 },
   buttonText: {
     color: "#fff",

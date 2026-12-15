@@ -5,11 +5,11 @@ import {
   ThemedScrollView as ScrollView,
   ThemedText as Text,
   ThemedView as View,
-} from './ThemeRuntime';
-import useResponsiveLayout from './responsive';
-import { controlSize, interaction, palette, radii } from './designTokens';
+} from '../theme/ThemeRuntime';
+import useResponsiveLayout from '../hooks/responsive';
+import { controlSize, interaction, palette, radii } from '../theme/designTokens';
 import Entrance from './Entrance';
-import AppIcon from './AppIcon';
+import AppIcon from '../components/AppIcon';
 
 // A small curated list keeps the daily word and the quiz topics predictable and appropriate for learners.
 const CURATED_WORDS = [
@@ -535,7 +535,13 @@ const styles = StyleSheet.create({
   dailyCopy: { marginTop: 19 },
   dailyLabel: { fontSize: 9, letterSpacing: 1.1, fontWeight: '800', color: '#b7dfe0' },
   dailyTitle: { fontSize: 23, fontWeight: '800', color: '#fff', marginTop: 7 },
-  dailyLinkRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 'auto', paddingTop: 15 },
+  dailyLinkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 'auto',
+    paddingTop: 15,
+  },
   dailyLink: { fontSize: 11, fontWeight: '800', color: '#eefbfb' },
   button: {
     minHeight: controlSize.minButton,
@@ -548,7 +554,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
-  buttonContent: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  buttonContent: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
   buttonTextWithIcon: { flex: 1, flexShrink: 1 },
   buttonText: { color: '#fff', fontSize: 14, fontWeight: '800', textAlign: 'center' },
   secondary: { backgroundColor: palette.brandSoft },

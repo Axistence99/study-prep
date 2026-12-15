@@ -6,16 +6,16 @@ const path = require("node:path");
 const read = (...parts) => readFileSync(path.join(__dirname, "..", ...parts), "utf8");
 
 const appSource = read("App.js");
-const entranceSource = read("src", "Entrance.js");
-const myMaterialsSource = read("src", "MyMaterials.js");
-const boundarySource = read("src", "AppErrorBoundary.js");
+const entranceSource = read("src", "screens", "Entrance.js");
+const myMaterialsSource = read("src", "screens", "MyMaterials.js");
+const boundarySource = read("src", "components", "AppErrorBoundary.js");
 const bootGuardSource = read("public", "pwa-boot-guard.js");
 const postprocessSource = read("scripts", "postprocess-pwa.cjs");
 const serviceWorkerSource = read("public", "service-worker.js");
 const offlinePageSource = read("public", "offline.html");
 
 test("the app root is wrapped in the error boundary", () => {
-  assert.match(appSource, /import AppErrorBoundary from '\.\/src\/AppErrorBoundary';/);
+  assert.match(appSource, /import AppErrorBoundary from '\.\/src\/(?:[a-z]+\/)?AppErrorBoundary';/);
   assert.match(appSource, /export default function App\(\) \{\s*return \(\s*<AppErrorBoundary>/);
 });
 

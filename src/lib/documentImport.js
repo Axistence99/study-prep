@@ -1,7 +1,7 @@
 import { inflateSync, strFromU8 } from "fflate";
-import extractImageText from "./extractImageText";
-import extractPdfText from "./extractPdfText";
-import readDocumentBytes from "./readDocumentBytes";
+import extractImageText from './extractImageText.web';
+import extractPdfText from './extractPdfText.web';
+import readDocumentBytes from './readDocumentBytes.web';
 
 export const DOCUMENT_MIME_TYPES = [
   "application/pdf",

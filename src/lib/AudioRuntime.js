@@ -17,8 +17,8 @@ const DEFAULT_PREFERENCES = Object.freeze({
   tapSoundsEnabled: true,
   ambientEnabled: false,
 });
-const TAP_CUE = require('../assets/audio/tap.wav');
-const AMBIENT_STUDY = require('../assets/audio/ambient-study.wav');
+const TAP_CUE = require('../../assets/audio/tap.wav');
+const AMBIENT_STUDY = require('../../assets/audio/ambient-study.wav');
 
 const AudioContext = createContext({
   tapSoundsEnabled: DEFAULT_PREFERENCES.tapSoundsEnabled,

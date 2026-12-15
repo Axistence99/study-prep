@@ -5,10 +5,10 @@ const path = require("node:path");
 
 const read = (...parts) => readFileSync(path.join(__dirname, "..", ...parts), "utf8");
 
-const friendsScreen = read("src", "FriendsScreen.js");
+const friendsScreen = read("src", "screens", "FriendsScreen.js");
 const serverApp = read("server", "src", "app.js");
-const dashboard = read("src", "StudyDashboard.js");
-const studyPrepApi = read("src", "studyPrepApi.js");
+const dashboard = read("src", "screens", "StudyDashboard.js");
+const studyPrepApi = read("src", "lib", "studyPrepApi.js");
 
 test("the friend list renders each accepted friend's picture", () => {
   assert.match(
