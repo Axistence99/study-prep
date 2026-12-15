@@ -1,5 +1,8 @@
 // Team credits shown in Settings → About the developers.
 //
+// `photo` is optional. Drop a square image into assets/developers/, require it
+// here, and the row shows the picture instead of initials.
+//
 // Edit this file to change what the app says about the people who built it.
 // `roles` is shown under the name, joined with a middot; an empty list shows
 // just the name. `url` is optional: when present the row becomes a link.
@@ -7,6 +10,7 @@ export const DEVELOPERS = [
   {
     name: 'Aleksis Ong',
     roles: ['Lead developer', 'Group leader', 'App tester'],
+    photo: require('../../assets/developers/aleksis-ong.jpg'),
     url: '',
   },
   { name: 'Ciara Fhe Mendoza', roles: ['Documentation', 'App tester'], url: '' },

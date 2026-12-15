@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View as NativeView } from 'react-native';
+import { Image, StyleSheet, View as NativeView } from 'react-native';
 import {
   ThemedPressable as Pressable,
   ThemedScrollView as ScrollView,
@@ -274,16 +274,24 @@ export default function SettingsScreen({
         <View style={styles.developerList}>
           {DEVELOPERS.map((developer, index) => (
             <View key={developer.name} style={styles.developerRow}>
-              <View
-                style={[
-                  styles.developerAvatar,
-                  index % 2 === 1 && styles.developerAvatarAlternate,
-                ]}
-              >
-                <Text style={styles.developerInitials}>
-                  {developerInitials(developer.name)}
-                </Text>
-              </View>
+              {developer.photo ? (
+                <Image
+                  accessibilityIgnoresInvertColors
+                  source={developer.photo}
+                  style={styles.developerPhoto}
+                />
+              ) : (
+                <View
+                  style={[
+                    styles.developerAvatar,
+                    index % 2 === 1 && styles.developerAvatarAlternate,
+                  ]}
+                >
+                  <Text style={styles.developerInitials}>
+                    {developerInitials(developer.name)}
+                  </Text>
+                </View>
+              )}
               <View style={styles.developerCopy}>
                 <Text style={styles.developerName}>{developer.name}</Text>
                 {developer.roles.length ? (
@@ -497,6 +505,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#f0eafd',
   },
   developerAvatarAlternate: { backgroundColor: '#e7f1f2' },
+  developerPhoto: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#efeaf5' },
   developerInitials: { color: '#5d38c7', fontSize: 11, fontWeight: '800', letterSpacing: 0.3 },
   developerCopy: { flex: 1, minWidth: 0 },
   developerName: { color: '#372a45', fontSize: 11, lineHeight: 15, fontWeight: '800' },

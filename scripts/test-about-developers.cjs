@@ -8,10 +8,11 @@ const read = (...parts) => readFileSync(path.join(__dirname, "..", ...parts), "u
 const settings = read("src", "screens", "SettingsScreen.js");
 const developers = read("src", "config", "developers.js");
 
-const entries = [...developers.matchAll(/\{\s*name:\s*'([^']+)',\s*roles:\s*\[([^\]]*)\]/g)].map(
+const entries = [...developers.matchAll(/\{\s*name:\s*'([^']+)',\s*roles:\s*\[([^\]]*)\]([\s\S]*?)\},?\n/g)].map(
   (match) => ({
     name: match[1],
     roles: [...match[2].matchAll(/'([^']+)'/g)].map((role) => role[1]),
+    photo: /photo:\s*require\('[^']+'\)/.exec(match[3])?.[0] ?? '',
   }),
 );
 
@@ -70,4 +71,23 @@ test("the credits icon exists in the icon set", () => {
   );
   const missing = used.filter((name) => !registered.has(name));
   assert.deepEqual(missing, [], `icon names not registered in AppIcon: ${missing.join(", ")}`);
+});
+
+test("a member with a photo shows it instead of initials", () => {
+  const withPhoto = entries.filter((entry) => entry.photo);
+  assert.ok(withPhoto.length >= 1, "expected at least one member photo");
+  assert.match(withPhoto[0].photo, /require\('\.\.\/\.\.\/assets\/developers\/[a-z-]+\.jpg'\)/);
+  assert.match(settings, /\{developer\.photo \? \(/);
+  assert.match(settings, /styles\.developerPhoto/);
+  assert.match(settings, /accessibilityIgnoresInvertColors/);
+});
+
+test("every referenced developer photo exists on disk", () => {
+  const { existsSync } = require("node:fs");
+  for (const entry of entries) {
+    const relative = /require\('([^']+)'\)/.exec(entry.photo)?.[1];
+    if (!relative) continue;
+    const onDisk = path.join(__dirname, "..", "src", "config", relative);
+    assert.ok(existsSync(onDisk), `${entry.name} photo missing: ${relative}`);
+  }
 });
