@@ -56,9 +56,14 @@ test("Francisco, Katrina and Kevin are credited as UX/UI designers", () => {
   }
 });
 
-test("every member is labelled an app tester", () => {
-  const missing = entries.filter((entry) => !entry.roles.includes("App tester")).map((e) => e.name);
+test("the team is labelled app testers, except the leader", () => {
+  const others = entries.filter((entry) => entry.name !== "Aleksis Ong");
+  const missing = others.filter((entry) => !entry.roles.includes("App tester")).map((e) => e.name);
   assert.deepEqual(missing, [], `missing the app tester label: ${missing.join(", ")}`);
+  assert.ok(
+    !rolesOf("Aleksis Ong").includes("App tester"),
+    `Aleksis should carry only his leadership roles: ${rolesOf("Aleksis Ong").join(", ")}`,
+  );
 });
 
 test("roles are joined for display and an empty list renders nothing", () => {
